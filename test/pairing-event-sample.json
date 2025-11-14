@@ -1,0 +1,299 @@
+{
+  "timestamp": "2025-11-12T23:35:37.000Z",
+  "topic": "load-command-topic",
+  "partition": 0,
+  "message": {
+    "command": "CREATE",
+    "commandId": "cmd-12345678-abcd-efgh-ijkl-123456789012",
+    "tloItem": {
+      "tlot": "Pairing",
+      "tloid": "PAIR-AA-20251113-001",
+      "tlo": {
+        "name": "SEA 4-DAY TURN",
+        "positionType": "Captain",
+        "startDate": "2025-11-13T06:00:00.000Z",
+        "baseID": "BASE-SEA",
+        "origAirportID": "AP-SEA",
+        "destAirportID": "AP-SEA",
+        "totalCreditHours": 24.5,
+        "totalBlockHours": 20.3,
+        "totalDutyHours": 32.0,
+        "status": "PUBLISHED",
+        "Assignments": {
+          "Assignment": [
+            {
+              "assignmentId": "ASSIGN-001",
+              "crewMemberId": "CREW-12345",
+              "crewMemberName": "John Smith",
+              "employeeNumber": "EMP-98765",
+              "position": "Captain",
+              "baseCode": "SEA",
+              "qualifications": {
+                "aircraftTypes": ["737-800", "737-900", "737-MAX"],
+                "certifications": [
+                  {
+                    "type": "ATP",
+                    "number": "ATP-123456",
+                    "expiryDate": "2026-12-31T00:00:00.000Z",
+                    "issuer": {
+                      "name": "FAA",
+                      "country": "USA",
+                      "region": "Northwest"
+                    }
+                  },
+                  {
+                    "type": "Medical",
+                    "class": "First Class",
+                    "number": "MED-789012",
+                    "expiryDate": "2025-05-15T00:00:00.000Z",
+                    "issuer": {
+                      "name": "FAA",
+                      "country": "USA",
+                      "region": "Northwest"
+                    }
+                  }
+                ]
+              },
+              "contactInfo": {
+                "email": "john.smith@airline.com",
+                "phone": "+1-206-555-0123",
+                "emergency": {
+                  "name": "Jane Smith",
+                  "relationship": "Spouse",
+                  "phone": "+1-206-555-0124",
+                  "address": {
+                    "street": "123 Main St",
+                    "city": "Seattle",
+                    "state": "WA",
+                    "zip": "98101",
+                    "country": "USA"
+                  }
+                }
+              },
+              "DutyPeriods": {
+                "DutyPeriod": [
+                  {
+                    "dutyPeriodId": "DP-001",
+                    "reportTime": "2025-11-13T06:00:00.000Z",
+                    "releaseTime": "2025-11-13T18:30:00.000Z",
+                    "dutyHours": 12.5,
+                    "restHours": 10.0,
+                    "hotelInfo": {
+                      "name": "Airport Marriott LAX",
+                      "confirmationNumber": "CONF-LAX-001",
+                      "address": {
+                        "street": "5855 W Century Blvd",
+                        "city": "Los Angeles",
+                        "state": "CA",
+                        "zip": "90045",
+                        "coordinates": {
+                          "latitude": 33.9416,
+                          "longitude": -118.4085
+                        }
+                      },
+                      "transportation": {
+                        "type": "Shuttle",
+                        "provider": "Hotel Shuttle",
+                        "pickupLocation": "Terminal 4 - Door 3"
+                      }
+                    },
+                    "Flights": {
+                      "Flight": [
+                        {
+                          "flightId": "FL-AA-100-20251113",
+                          "flightNumber": "AA100",
+                          "departureAirport": "AP-SEA",
+                          "arrivalAirport": "AP-LAX",
+                          "scheduledDeparture": "2025-11-13T08:00:00.000Z",
+                          "scheduledArrival": "2025-11-13T10:30:00.000Z",
+                          "aircraftId": "N12345",
+                          "aircraftType": "737-800",
+                          "blockTime": 2.5,
+                          "position": "Captain",
+                          "seat": "Left",
+                          "crew": {
+                            "cockpit": [
+                              {
+                                "position": "Captain",
+                                "name": "John Smith",
+                                "employeeId": "EMP-98765"
+                              },
+                              {
+                                "position": "First Officer",
+                                "name": "Sarah Johnson",
+                                "employeeId": "EMP-11223"
+                              }
+                            ],
+                            "cabin": [
+                              {
+                                "position": "Lead Flight Attendant",
+                                "name": "Michael Chen",
+                                "employeeId": "EMP-33445",
+                                "languages": ["English", "Mandarin", "Spanish"]
+                              },
+                              {
+                                "position": "Flight Attendant",
+                                "name": "Emily Rodriguez",
+                                "employeeId": "EMP-55667",
+                                "languages": ["English", "Spanish"]
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "flightId": "FL-AA-201-20251113",
+                          "flightNumber": "AA201",
+                          "departureAirport": "AP-LAX",
+                          "arrivalAirport": "AP-DFW",
+                          "scheduledDeparture": "2025-11-13T12:00:00.000Z",
+                          "scheduledArrival": "2025-11-13T17:30:00.000Z",
+                          "aircraftId": "N67890",
+                          "aircraftType": "737-900",
+                          "blockTime": 3.5,
+                          "position": "Captain",
+                          "seat": "Left",
+                          "crew": {
+                            "cockpit": [
+                              {
+                                "position": "Captain",
+                                "name": "John Smith",
+                                "employeeId": "EMP-98765"
+                              },
+                              {
+                                "position": "First Officer",
+                                "name": "David Kim",
+                                "employeeId": "EMP-22334"
+                              }
+                            ],
+                            "cabin": [
+                              {
+                                "position": "Lead Flight Attendant",
+                                "name": "Lisa Patel",
+                                "employeeId": "EMP-44556",
+                                "languages": ["English", "Hindi"]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "dutyPeriodId": "DP-002",
+                    "reportTime": "2025-11-14T07:00:00.000Z",
+                    "releaseTime": "2025-11-14T19:45:00.000Z",
+                    "dutyHours": 12.75,
+                    "restHours": 11.25,
+                    "hotelInfo": {
+                      "name": "Hilton DFW Airport",
+                      "confirmationNumber": "CONF-DFW-002",
+                      "address": {
+                        "street": "2333 N International Pkwy",
+                        "city": "Dallas",
+                        "state": "TX",
+                        "zip": "75261",
+                        "coordinates": {
+                          "latitude": 32.9025,
+                          "longitude": -97.0500
+                        }
+                      },
+                      "transportation": {
+                        "type": "Skylink",
+                        "provider": "Airport Transit",
+                        "pickupLocation": "Terminal D"
+                      }
+                    },
+                    "Flights": {
+                      "Flight": [
+                        {
+                          "flightId": "FL-AA-350-20251114",
+                          "flightNumber": "AA350",
+                          "departureAirport": "AP-DFW",
+                          "arrivalAirport": "AP-ORD",
+                          "scheduledDeparture": "2025-11-14T09:00:00.000Z",
+                          "scheduledArrival": "2025-11-14T11:30:00.000Z",
+                          "aircraftId": "N24680",
+                          "aircraftType": "737-MAX",
+                          "blockTime": 2.5,
+                          "position": "Captain",
+                          "seat": "Left",
+                          "crew": {
+                            "cockpit": [
+                              {
+                                "position": "Captain",
+                                "name": "John Smith",
+                                "employeeId": "EMP-98765"
+                              },
+                              {
+                                "position": "First Officer",
+                                "name": "Amanda Wilson",
+                                "employeeId": "EMP-66778"
+                              }
+                            ],
+                            "cabin": [
+                              {
+                                "position": "Lead Flight Attendant",
+                                "name": "Robert Taylor",
+                                "employeeId": "EMP-77889",
+                                "languages": ["English", "French"]
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "flightId": "FL-AA-455-20251114",
+                          "flightNumber": "AA455",
+                          "departureAirport": "AP-ORD",
+                          "arrivalAirport": "AP-SEA",
+                          "scheduledDeparture": "2025-11-14T14:00:00.000Z",
+                          "scheduledArrival": "2025-11-14T16:45:00.000Z",
+                          "aircraftId": "N13579",
+                          "aircraftType": "737-800",
+                          "blockTime": 4.0,
+                          "position": "Captain",
+                          "seat": "Left",
+                          "crew": {
+                            "cockpit": [
+                              {
+                                "position": "Captain",
+                                "name": "John Smith",
+                                "employeeId": "EMP-98765"
+                              },
+                              {
+                                "position": "First Officer",
+                                "name": "Sarah Johnson",
+                                "employeeId": "EMP-11223"
+                              }
+                            ],
+                            "cabin": [
+                              {
+                                "position": "Lead Flight Attendant",
+                                "name": "Michael Chen",
+                                "employeeId": "EMP-33445",
+                                "languages": ["English", "Mandarin", "Spanish"]
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "headers": {
+    "usr": {
+      "Diagnostic-Id": "diag-87654321-zyxw-vutr-qpon-210987654321",
+      "traceparent": "00-a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6-1234567890abcdef-01"
+    },
+    "sys": {
+      "x-opt-sequence-number": 42,
+      "x-opt-enqueued-time": "2025-11-12T23:35:37.000Z"
+    }
+  }
+}

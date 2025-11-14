@@ -1,0 +1,61 @@
+# Azure Data Explorer - Aviation Events Demo
+# .gitignore
+
+# Deployment artifacts
+deployment-config.json
+*.log
+
+# PowerShell
+*.ps1xml
+
+# Azure
+.azure/
+
+# Secrets (never commit!)
+*.key
+*.secret
+connection-strings.txt
+appsettings.local.json
+
+# Generated events
+generated-events/
+*.json.bak
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.vs/
+*.code-workspace
+.idea/
+
+# Temporary files
+*.tmp
+*.temp
+~$*
+
+# Backup files
+*.bak
+*.backup
+
+# Test output
+test-results/
+*.trx
+
+# Python (if using Python scripts)
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.env
+
+# Node (if using Node.js)
+node_modules/
+package-lock.json
+
+# Documentation builds
+docs/_build/
+site/

@@ -1,0 +1,457 @@
+# Azure Data Explorer - Aviation Events Demo
+
+Real-time aviation event streaming pipeline using Azure Data Explorer (ADX) and Event Hub.
+
+## Overview
+
+This project demonstrates a complete data ingestion pipeline:
+- **Event Hub** receives aviation events (Flights, Pairings, Command Results, Data Problems)
+- **ADX** ingests data in real-time via streaming ingestion
+- **Update Policies** automatically parse and route events to typed tables
+- **KQL Queries** enable real-time analytics
+
+## Architecture
+
+```
+Event Hub → ADX Data Connection → RawEvents Table → Update Policies → Typed Tables
+                                                                      ├─ FlightEvents
+                                                                      ├─ CommandResults
+                                                                      ├─ PairingEvents
+                                                                      └─ DataProblems
+```
+
+## Prerequisites
+
+- **Azure Subscription** with Contributor access
+- **Azure CLI** version 2.50.0 or higher
+- **PowerShell** 5.1 or higher (7+ recommended)
+- **Azure Account** with permissions to create:
+  - Resource Groups
+  - ADX Clusters
+  - Event Hubs
+
+## Quick Start
+
+### 1. Clone/Download Project
+
+```powershell
+cd C:\Projects
+git clone <your-repo-url> ADX_Aviation_Events
+cd ADX_Aviation_Events
+```
+
+### 2. Login to Azure
+
+```powershell
+az login
+az account set --subscription "<your-subscription-name-or-id>"
+```
+
+### 3. Run Complete Deployment
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process
+.\deploy-all.ps1
+```
+
+This will:
+- ✅ Create Resource Group
+- ✅ Deploy ADX Cluster (~10 minutes)
+- ✅ Create Event Hub
+- ✅ Deploy Database Schema
+- ✅ Create Data Connection
+- ✅ Grant Permissions
+
+**Total Time:** ~15-20 minutes
+
+---
+
+## Manual Deployment (Step-by-Step)
+
+If you prefer to run each step individually:
+
+### Step 1: Deploy Infrastructure
+
+```powershell
+.\scripts\02-deploy-infrastructure.ps1
+```
+
+Creates:
+- Resource Group: `rg-adx-eventhub-demo`
+- ADX Cluster: `adxdemo<random>`
+- Database: `aviation-events-db`
+- Event Hub Namespace & Hub
+
+### Step 2: Deploy Schema
+
+```powershell
+.\scripts\03-deploy-schema.ps1
+```
+
+Creates:
+- 5 Tables (RawEvents, FlightEvents, CommandResults, PairingEvents, DataProblems)
+- 1 JSON Mapping
+- 4 Update Policies
+
+### Step 3: Create Data Connection
+
+```powershell
+.\scripts\04-create-data-connection.ps1
+```
+
+Connects Event Hub to ADX with proper permissions.
+
+### Step 4: Verify Deployment
+
+```powershell
+.\scripts\05-verify-deployment.ps1
+```
+
+Runs health checks on all components.
+
+---
+
+## Testing
+
+### Send Test Event via Azure Portal
+
+1. Go to **Azure Portal** → Event Hub → `aviation-events`
+2. Click **Event Hub Explorer**
+3. Paste this test event:
+
+```json
+{"timestamp":"2025-11-12T12:20:00.000Z","topic":"load-command-topic","partition":0,"message":{"command":"CREATE","commandId":"test-001","tloItem":{"tlot":"Flight","tloid":"FL-TEST-001","tlo":{"carrierCode":"AA","flightNumber":"100","operationDate":"2025-11-12T00:00:00Z","origAirportID":"AP-JFK","destAirportID":"AP-LAX","dptDateTimeSch":"2025-11-12T14:00:00.000Z","arrDateTimeSch":"2025-11-12T20:00:00.000Z","aircraftID":"N12345","subfleetID":"737-800","flightState":"SCHEDULED","flightClass":"J","serviceType":"PASSENGER","isCanceled":false,"arrTerminal":"4"}}},"headers":{"usr":{"Diagnostic-Id":"test-001","traceparent":"00-test-test-01"},"sys":{"x-opt-sequence-number":1,"x-opt-enqueued-time":"2025-11-12T12:20:00.000Z"}}}
+```
+
+4. Click **Send**
+5. Wait 90 seconds
+6. Check ADX Web UI
+
+### Verify in ADX
+
+Open **ADX Web UI** and run:
+
+```kql
+// Check raw events
+RawEvents | count
+
+// Check parsed flight events
+FlightEvents
+| project Timestamp, FlightID, CarrierCode, FlightNumber, OriginAirport, DestinationAirport
+
+// Check all table counts
+RawEvents | count | extend TableName = "RawEvents"
+| union (FlightEvents | count | extend TableName = "FlightEvents")
+| union (CommandResults | count | extend TableName = "CommandResults")
+| union (PairingEvents | count | extend TableName = "PairingEvents")
+| union (DataProblems | count | extend TableName = "DataProblems")
+```
+
+---
+
+## Event Schemas
+
+### Flight Event
+
+```json
+{
+  "timestamp": "2025-11-12T12:20:00.000Z",
+  "topic": "load-command-topic",
+  "partition": 0,
+  "message": {
+    "command": "CREATE",
+    "commandId": "uuid",
+    "tloItem": {
+      "tlot": "Flight",
+      "tloid": "FL-AA100-20251112",
+      "tlo": {
+        "carrierCode": "AA",
+        "flightNumber": "100",
+        "operationDate": "2025-11-12T00:00:00Z",
+        "origAirportID": "AP-JFK",
+        "destAirportID": "AP-LAX",
+        "dptDateTimeSch": "2025-11-12T14:00:00.000Z",
+        "arrDateTimeSch": "2025-11-12T20:00:00.000Z",
+        "aircraftID": "N12345",
+        "subfleetID": "737-800",
+        "flightState": "SCHEDULED",
+        "flightClass": "J",
+        "serviceType": "PASSENGER",
+        "isCanceled": false,
+        "arrTerminal": "4"
+      }
+    }
+  },
+  "headers": {
+    "usr": {
+      "Diagnostic-Id": "uuid",
+      "traceparent": "00-trace-id-span-id-01"
+    },
+    "sys": {
+      "x-opt-sequence-number": 1,
+      "x-opt-enqueued-time": "2025-11-12T12:20:00.000Z"
+    }
+  }
+}
+```
+
+### Command Result Event
+
+Topic: `command-result-topic`
+
+```json
+{
+  "timestamp": "2025-11-12T12:20:00.000Z",
+  "topic": "command-result-topic",
+  "partition": 0,
+  "message": {
+    "command": "CREATE",
+    "commandId": "uuid",
+    "commandTopic": "load-command-topic",
+    "extractedAt": "2025-11-12T12:19:55.000Z",
+    "enqueuedAt": "2025-11-12T12:19:57.000Z",
+    "processedAt": "2025-11-12T12:20:00.000Z",
+    "level": "INFO",
+    "code": 200,
+    "message": "Command processed successfully",
+    "details": {
+      "processingTimeMs": 123,
+      "retryCount": 0
+    }
+  }
+}
+```
+
+### Pairing Event
+
+Topic: `load-command-topic`, tlot: `Pairing`
+
+```json
+{
+  "timestamp": "2025-11-12T12:20:00.000Z",
+  "topic": "load-command-topic",
+  "partition": 0,
+  "message": {
+    "command": "CREATE",
+    "commandId": "uuid",
+    "tloItem": {
+      "tlot": "Pairing",
+      "tloid": "PR-1234",
+      "tlo": {
+        "name": "Pairing-567",
+        "positionType": "CA",
+        "startDate": "2025-11-15T00:00:00.000Z",
+        "baseID": "JFK",
+        "origAirportID": "AP-JFK",
+        "destAirportID": "AP-LAX",
+        "Assignments": {
+          "Assignment": [
+            {"type": "FLIGHT", "id": "FL-123"}
+          ]
+        }
+      }
+    }
+  }
+}
+```
+
+### Data Problem Event
+
+Topic: `data-problem-topic`
+
+```json
+{
+  "timestamp": "2025-11-12T12:20:00.000Z",
+  "topic": "data-problem-topic",
+  "partition": 0,
+  "message": {
+    "updateType": "NEW",
+    "template": {
+      "description": "Missing required field",
+      "timestamp": "2025-11-12T12:20:00.000Z",
+      "foundInType": "Flight",
+      "foundInInstance": "FL-123",
+      "foundByType": "Validator",
+      "foundByInstance": "validator-service",
+      "causedByType": "Flight",
+      "causedByInstance": "FL-123",
+      "isFixed": false
+    }
+  }
+}
+```
+
+---
+
+## Database Tables
+
+### RawEvents
+- **Purpose:** Stores all incoming events as-is
+- **Schema:** Single `dynamic` column
+- **Retention:** 1 day (update policies parse immediately)
+
+### FlightEvents
+- **Purpose:** Parsed flight schedule data
+- **Key Fields:** CarrierCode, FlightNumber, OriginAirport, DestinationAirport
+- **Source:** Update policy from RawEvents where topic = "load-command-topic" and tlot = "Flight"
+
+### CommandResults
+- **Purpose:** Command processing results
+- **Key Fields:** Command, Level, Code, ProcessingTimeMs
+- **Source:** Update policy from RawEvents where topic = "command-result-topic"
+
+### PairingEvents
+- **Purpose:** Crew pairing assignments
+- **Key Fields:** PairingName, PositionType, Assignments
+- **Source:** Update policy from RawEvents where topic = "load-command-topic" and tlot = "Pairing"
+
+### DataProblems
+- **Purpose:** Data quality issues
+- **Key Fields:** Description, FoundInType, IsFixed
+- **Source:** Update policy from RawEvents where topic = "data-problem-topic"
+
+---
+
+## Useful KQL Queries
+
+### Flight Analysis
+
+```kql
+// Flights by carrier
+FlightEvents
+| summarize Flights = count() by CarrierCode
+| order by Flights desc
+
+// Busiest routes
+FlightEvents
+| summarize Flights = count() by Route = strcat(OriginAirport, " → ", DestinationAirport)
+| top 10 by Flights
+
+// Canceled flights
+FlightEvents
+| where IsCanceled == true
+| project Timestamp, FlightID, CarrierCode, FlightNumber, OriginAirport, DestinationAirport
+```
+
+### Command Results Analysis
+
+```kql
+// Error rate
+CommandResults
+| summarize Total = count(), Errors = countif(Level == "ERROR")
+| extend ErrorRate = round(100.0 * Errors / Total, 2)
+
+// Processing time percentiles
+CommandResults
+| summarize 
+    p50 = percentile(ProcessingTimeMs, 50),
+    p95 = percentile(ProcessingTimeMs, 95),
+    p99 = percentile(ProcessingTimeMs, 99)
+```
+
+### Data Quality
+
+```kql
+// Open data problems
+DataProblems
+| where IsFixed == false
+| summarize count() by Description
+| order by count_ desc
+```
+
+---
+
+## Cleanup
+
+### Remove All Resources
+
+```powershell
+.\scripts\01-cleanup.ps1
+```
+
+**Warning:** This deletes the entire resource group and all data!
+
+---
+
+## Troubleshooting
+
+See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for common issues and solutions.
+
+### Common Issues
+
+**ADX Cluster Creation Fails**
+- Check Azure region availability
+- Verify subscription quota
+- Try different region (westus2, centralus)
+
+**No Data Appearing in Tables**
+- Wait 2-3 minutes after sending event
+- Check `.show ingestion failures`
+- Verify data connection: `.show database dataconnections`
+
+**Permission Errors**
+- Ensure cluster has "Azure Event Hubs Data Receiver" role
+- Check system-assigned managed identity is enabled
+
+---
+
+## Configuration
+
+All deployment settings are saved in `deployment-config.json` after infrastructure deployment:
+
+```json
+{
+  "ResourceGroupName": "rg-adx-eventhub-demo",
+  "ClusterName": "adxdemo12345678",
+  "DatabaseName": "aviation-events-db",
+  "Location": "eastus",
+  "EventHubNamespace": "adxdemo12345678-ehns",
+  "EventHubName": "aviation-events",
+  "DeployedAt": "2025-11-12T12:20:07Z"
+}
+```
+
+---
+
+## Cost Estimation
+
+**Dev/Test Environment (as deployed):**
+- ADX Cluster (Dev No SLA): ~$90-120/month
+- Event Hub Standard: ~$10-15/month
+- **Total:** ~$100-135/month
+
+**Production Recommendations:**
+- Use production-tier ADX cluster
+- Enable auto-scaling
+- Configure data retention policies
+- Set up monitoring and alerts
+
+---
+
+## Resources
+
+- [Azure Data Explorer Documentation](https://docs.microsoft.com/azure/data-explorer/)
+- [KQL Query Language Reference](https://docs.microsoft.com/azure/data-explorer/kusto/query/)
+- [Event Hubs Documentation](https://docs.microsoft.com/azure/event-hubs/)
+
+---
+
+## License
+
+MIT License - See LICENSE file
+
+---
+
+## Author
+
+**CC-Fleming**  
+Created: 2025-11-12
+
+---
+
+## Support
+
+For issues or questions:
+1. Check [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
+2. Review ADX logs: `.show ingestion failures`
+3. Open an issue in the repository

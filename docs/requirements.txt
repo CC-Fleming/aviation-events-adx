@@ -1,0 +1,59 @@
+# Azure Data Explorer - Aviation Events Demo
+# Requirements File
+# Author: CC-Fleming
+# Date: 2025-11-12
+
+# Azure CLI
+# Download: https://docs.microsoft.com/cli/azure/install-azure-cli
+# Minimum Version: 2.50.0
+# Verify: az --version
+
+# PowerShell
+# Windows: Pre-installed (5.1) or install PowerShell 7
+# Download PowerShell 7: https://aka.ms/powershell-release?tag=stable
+# Minimum Version: 5.1
+# Recommended: 7.0+
+# Verify: $PSVersionTable.PSVersion
+
+# Azure Subscription Requirements
+# - Active Azure subscription
+# - Contributor or Owner role
+# - Sufficient quota for:
+#   * 1 ADX Cluster (Dev tier)
+#   * 1 Event Hub namespace (Standard tier)
+
+# Azure Resource Providers (auto-registered by scripts)
+# - Microsoft.Kusto
+# - Microsoft.EventHub
+
+# Network Requirements
+# - Outbound HTTPS (443) access to:
+#   * Azure Management API (management.azure.com)
+#   * ADX cluster endpoint (*.kusto.windows.net)
+#   * Event Hub endpoint (*.servicebus.windows.net)
+
+# Permissions Required
+# - Create Resource Groups
+# - Create ADX Clusters
+# - Create Event Hubs
+# - Assign RBAC roles
+
+# Optional (for development)
+# - Git (for version control)
+# - VS Code with PowerShell extension
+# - Azure Storage Explorer (for testing)
+
+# Estimated Costs (USD/month)
+# - ADX Dev Cluster: $90-120
+# - Event Hub Standard: $10-15
+# - Total: ~$100-135/month
+
+# Region Availability
+# Supported regions for Dev tier ADX:
+# - eastus
+# - westus2
+# - centralus
+# - northeurope
+# - westeurope
+# - southeastasia
+# Check current availability: az account list-locations --query "[?metadata.regionCategory=='Recommended'].name"
